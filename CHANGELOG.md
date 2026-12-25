@@ -4,6 +4,8 @@ What changed in fleet, newest first. Each version lists what you can do now, wha
 
 ## Unreleased
 
+## 2.7.2 - 2026-12-25
+
 ### Fixed
 
 - Backspace in the commit message of the bridge's push screen takes off one character. It used to cut a longer message to 24 characters.
