@@ -69,7 +69,7 @@ function reportLines(scan: Scan, color: boolean): string[] {
   return [...(lines.length === 0 ? ["Nothing on this machine is missing from the config."] : lines), ...(differs === null ? [] : [paint(color, "yellow", differs)])];
 }
 
-function report(host: string, scan: Scan, taken: ReadonlySet<string>, color: boolean, how: string): Result {
+function report(scan: Scan, taken: ReadonlySet<string>, color: boolean, how: string): Result {
   const view = scanView(scan, taken);
   const hint = scan.items.length === 0 ? [] : [how];
   return {
@@ -366,7 +366,7 @@ export async function capture(toolDir: string, configDir: string, args: string[]
       return { ...result, messages: [...(result.messages ?? []), ...left.map((i) => `fleet: left ${itemName(i)}: ${i.message ?? "cannot be captured"}`), ...(differs === null ? [] : [`fleet: ${differs}`]), ...scan.notes.map((n) => `fleet: ${n}`)] };
     }
 
-    if (terminal === null || o.json === true) return report(host, scan, taken, color, HOW);
+    if (terminal === null || o.json === true) return report(scan, taken, color, HOW);
   } catch (error) {
     const result = failure(error);
     if (result === null) throw error;
@@ -377,7 +377,7 @@ export async function capture(toolDir: string, configDir: string, args: string[]
   const p = prompter(terminal);
   try {
     if (scan.items.length === 0) {
-      return report(host, scan, taken, color, "");
+      return report(scan, taken, color, "");
     }
     p.say(`${scan.items.length} ${scan.items.length === 1 ? "item" : "items"} on this machine ${scan.items.length === 1 ? "is" : "are"} not from config. Nothing is removed from the machine, whatever you answer.`);
     const chosen: Chosen[] = [];

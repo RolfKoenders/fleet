@@ -62,8 +62,6 @@ export async function collectUsage(report: ContextReport, home: string, env: Nod
   return { windowDays: WINDOW_DAYS, agents, note: PRIVACY_NOTE };
 }
 
-export const usageOf = (usage: UsageReport | undefined, agent: AgentId): AgentUsage | null => usage?.agents.find((a) => a.agent === agent) ?? null;
-
 /** What an agent's history says about one server or skill, or null when it was not counted. */
 export const countOf = (usage: AgentUsage | null, item: ContextItem): UsageCount | null =>
   usage === null || usage.status !== "ok" || item.kind === "instructions" ? null : ((item.kind === "mcp" ? usage.servers : usage.skills).find((c) => c.name === item.name) ?? null);

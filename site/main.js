@@ -275,8 +275,6 @@
     clips[screenNow]?.player.pause();
   });
   document.querySelectorAll("#bridge .tabs button, .keys button").forEach((b) => b.addEventListener("click", () => show(b.dataset.screen)));
-  // The hero's link still scrolls to the window; it also picks the clip it names.
-  document.querySelectorAll("[data-play]").forEach((a) => a.addEventListener("click", () => show(a.dataset.play)));
   addEventListener("resize", () => current && fit(current));
 
   // The bridge's keys, while the terminal, a tab or a key chip has focus: clicking a tab or chip moves focus onto

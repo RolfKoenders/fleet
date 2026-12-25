@@ -4,9 +4,6 @@ import { graphemes, graphemeWidth } from "./width.ts";
 
 export const BOLD = 1;
 export const DIM = 2;
-export const ITALIC = 4;
-export const UNDERLINE = 8;
-export const REVERSE = 16;
 
 /** Unset colours are the terminal's own. */
 export const DEFAULT = -1;
@@ -180,7 +177,6 @@ type Frame = { tl: string; tr: string; bl: string; br: string; h: string; v: str
 export const BORDERS = {
   round: { tl: "╭", tr: "╮", bl: "╰", br: "╯", h: "─", v: "│" },
   dashed: { tl: "┌", tr: "┐", bl: "└", br: "┘", h: "╌", v: "╎" },
-  square: { tl: "┌", tr: "┐", bl: "└", br: "┘", h: "─", v: "│" },
   heavy: { tl: "┏", tr: "┓", bl: "┗", br: "┛", h: "━", v: "┃" },
 } satisfies Record<string, Frame>;
 
@@ -211,9 +207,6 @@ function sgr(fg: number, bg: number, attr: number, level: Level): string {
   const p: string[] = ["0"];
   if (attr & BOLD) p.push("1");
   if (attr & DIM) p.push("2");
-  if (attr & ITALIC) p.push("3");
-  if (attr & UNDERLINE) p.push("4");
-  if (attr & REVERSE) p.push("7");
   const f = colorParams(fg, level, false);
   const b = colorParams(bg, level, true);
   if (f) p.push(f);

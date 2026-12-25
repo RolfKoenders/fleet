@@ -89,14 +89,6 @@ main > section { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .boot .led:nth-of-type(3n) { animation-delay: 1.6s; }
 @keyframes led { 0%, 100% { text-shadow: 0 0 4px rgba(63,185,80,.6); } 50% { text-shadow: 0 0 14px rgba(126,231,135,1), 0 0 2px #fff; color: #7ee787; } }
 
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px;
-  padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px;
-  color: var(--sub); font: 500 13px var(--mono); background: rgba(22,27,34,.6);
-}
-.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 0 rgba(63,185,80,.7); animation: ping 2s infinite; }
-@keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(63,185,80,0); } 100% { box-shadow: 0 0 0 0 rgba(63,185,80,0); } }
-
 h1 {
   margin: 0; font: 700 clamp(44px, 8vw, 92px)/1 var(--sans); letter-spacing: -.045em;
 }
@@ -244,9 +236,6 @@ h2 { margin: 0 0 16px; font: 700 clamp(32px, 4.6vw, 52px)/1.06 var(--sans); lett
 /* A card with an example spans the row: its text on the left, the example on the right. */
 .feat.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 32px; align-items: center; }
 .feat.wide > .mini, .feat.wide > .block { margin: 0; }
-.feat.full { grid-column: 1 / -1; display: flex; align-items: center; gap: 20px; }
-.feat.full .feat-ic { flex: none; }
-.feat.full h3 { margin-top: 0; }
 .feat.accent { border-color: rgba(210,153,34,.3); }
 .feat.accent .feat-ic { color: var(--warn); background: rgba(210,153,34,.1); border-color: rgba(210,153,34,.3); }
 .mini { margin: 18px 0 0; padding: 14px 16px; border-radius: 10px; background: var(--ink); border: 1px solid var(--border-soft); font: 13px/1.7 var(--mono); color: var(--sub); white-space: pre-wrap; }
@@ -325,7 +314,6 @@ footer a:hover { color: var(--text); }
   .grid, .steps, .commands { grid-template-columns: minmax(0, 1fr); }
   .feat.wide { grid-column: auto; display: block; }
   .feat.wide > .mini, .feat.wide > .block { margin-top: 18px; }
-  .feat.full { grid-column: auto; }
   .widget { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   /* On a phone these are wider than the card; the fade at the right edge says there is more to scroll to. */
   .block { -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
@@ -345,7 +333,6 @@ footer a:hover { color: var(--text); }
 .release-pill { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 4px 6px 4px 6px; border: 1px solid rgba(63,185,80,.35); border-radius: 999px; font: 500 13px var(--mono); color: var(--sub); text-decoration: none; background: rgba(63,185,80,.06); }
 .release-pill b { color: #04120a; background: var(--brand); border-radius: 999px; padding: 1px 9px; font-weight: 600; }
 .release-pill:hover { border-color: var(--brand); color: var(--text); }
-.hero .release-pill + .eyebrow { display: none; }
 
 /* What's new */
 .news { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }

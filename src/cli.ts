@@ -75,7 +75,7 @@ export type Command = {
   /** False for a command `fleet agent` does not teach: an agent has no use for it. */
   agent?: false;
   args: number;
-  run?: (ctx: { color: boolean; json: boolean; args: string[]; message: string | undefined; all: boolean; usage: boolean; conflicts: boolean; shell: boolean; review: boolean; yes: boolean; noPush: boolean; thisHost: boolean; ignore: boolean; timeout: number | undefined; view: string | undefined; host: string | undefined; port: number | undefined; open: boolean; style: string | undefined; names: boolean; badge: boolean; test: boolean; found: FoundConfig }) => Result | Relayed | Promise<Result | Relayed>;
+  run: (ctx: { color: boolean; json: boolean; args: string[]; message: string | undefined; all: boolean; usage: boolean; conflicts: boolean; shell: boolean; review: boolean; yes: boolean; noPush: boolean; thisHost: boolean; ignore: boolean; timeout: number | undefined; view: string | undefined; host: string | undefined; port: number | undefined; open: boolean; style: string | undefined; names: boolean; badge: boolean; test: boolean; found: FoundConfig }) => Result | Relayed | Promise<Result | Relayed>;
 };
 
 export const commands: Command[] = [
@@ -101,7 +101,7 @@ export const commands: Command[] = [
   { name: "init", usage: "init <host>", summary: "Bootstrap a host and install its timer", effect: "change", json: "Adds what `apply` adds, plus `steps`, `checklist`, `missingSecrets`, `conflicts`, `recipient` and, when it made one, `backup`: the new age key.", args: 1, run: ({ color, args, found }) => init(configOf(orCurrentFolder(found)), args[0], color) },
   { name: "demo", usage: "demo [--shell]", summary: "Try the bridge on made-up hosts in a throwaway sandbox; nothing real is touched (--shell gives a shell in the sandbox instead, with a printed tour). Without a terminal, or with --json, it walks the tour itself", effect: "read", options: [{ flag: "--shell", summary: "give a shell in the sandbox instead, with a printed tour" }], json: "Adds `sandbox` and `steps`.", args: 0, run: ({ json, shell }) => demo(toolDir, json, shell) },
   { name: "agent", usage: "agent", summary: "Print what an agent needs to know about fleet", effect: "read", json: "Adds `markdown` (the primer), `recipes` and `status`.", args: 0, run: ({ found }) => agent(toolDir, "dir" in found ? found.dir : null, commands.filter((c) => c.agent !== false)) },
-  { name: "help", usage: "help", summary: "List the commands", effect: "read", json: "Adds `commands`: the name and summary of each command.", args: 0 },
+  { name: "help", usage: "help", summary: "List the commands", effect: "read", json: "Adds `commands`: the name and summary of each command.", args: 0, run: () => helpResult() },
 ];
 
 /** Where a command may ask questions: this terminal, with the prompts on stderr so stdout stays the result. Null for a script, and for `--json`. */
@@ -226,8 +226,6 @@ function dispatch(argv: string[]): { result: Promise<Result | Relayed> | Result 
   const timeout = parsed.values.timeout === undefined ? undefined : Number(parsed.values.timeout);
   if (timeout !== undefined && !(/^\d+(\.\d+)?$/.test(parsed.values.timeout!) && timeout > 0 && timeout <= 600)) return { result: invalid(`--timeout must be a number of seconds from just above 0 to 600 (default ${DEFAULT_TIMEOUT_SECONDS})`), json };
   if (parsed.values.message === "") return { result: invalid("the commit message after -m cannot be empty"), json };
-  if (command.name === "help") return { result: helpResult(), json };
-  if (!command.run) return { result: { code: "error", messages: [`fleet: '${name}' is not implemented yet`] }, json };
   return { result: command.run({ color: !json && useColor(process.env, process.stdout.isTTY === true), json, args: rest, message: parsed.values.message, all: parsed.values.all === true, usage: parsed.values.usage === true, conflicts: parsed.values.conflicts === true, shell: parsed.values.shell === true, review: parsed.values.review === true, yes: parsed.values.yes === true, noPush: parsed.values["no-push"] === true, thisHost: parsed.values["this-host"] === true, ignore: parsed.values.ignore === true, timeout, view: parsed.values.view, host: parsed.values.host, port, open: parsed.values["no-open"] !== true, style: parsed.values.style, names: parsed.values.names === true, badge: parsed.values.badge === true, test: parsed.values.test === true, found: findConfigDir() }), json };
 }
 
