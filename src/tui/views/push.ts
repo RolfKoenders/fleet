@@ -140,7 +140,7 @@ function laneMark(l: Lane, state: State): Seg {
 }
 
 /** What a lane says, as segments, within `width` cells. */
-function laneText(l: Lane, width: number, run: PushRun, stopped: string | null): Seg[] {
+function laneText(l: Lane, width: number, stopped: string | null): Seg[] {
   if (l.state === "waiting") return [[l.via === "timer" ? "no ssh destination: it applies on its own schedule" : "waiting its turn", s.muted]];
   if (l.state === "skipped") return [[stopped ?? "not reached", s.faint]];
   if (l.state === "done") {
@@ -157,7 +157,7 @@ function laneText(l: Lane, width: number, run: PushRun, stopped: string | null):
   const { n, of, name, target } = l.step;
   const bar = Math.max(4, Math.min(12, Math.floor(width / 4)));
   const filled = of === 0 ? bar : Math.round((n / of) * bar);
-  return [["█".repeat(filled), s.brand], ["░".repeat(bar - filled), s.faint], [` ${n}/${of} `, s.text], [`${STEP_WORDS[name] ?? name} `, s.muted], [target, s.sub]].filter((_, i) => i < 5) as Seg[];
+  return [["█".repeat(filled), s.brand], ["░".repeat(bar - filled), s.faint], [` ${n}/${of} `, s.text], [`${STEP_WORDS[name] ?? name} `, s.muted], [target, s.sub]];
 }
 
 const TRUNK: Record<string, string> = { "1111": "╋", "1101": "┣", "0101": "┏", "1001": "┗", "1011": "┻", "0111": "┳", "0011": "━" };
@@ -204,7 +204,7 @@ function drawLanes(c: Canvas, run: PushRun, state: State, top: number, selected:
     const x = segments(c, textX, y, head);
     const time = laneTime(l, state.now);
     const room = c.w - x - 2 - (time === null ? 0 : TIME_W);
-    segments(c, x, y, laneText(l, room, run, stopped), room);
+    segments(c, x, y, laneText(l, room, stopped), room);
     if (time !== null) c.textRight(c.w - 2, y, time, l.state === "running" ? s.sub : s.muted);
     if (i === selected && run.lanes.length > 1) c.text(0, y, "›", s.brandBold);
   });

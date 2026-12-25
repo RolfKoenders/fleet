@@ -8,7 +8,8 @@ import { paintDiff } from "../../src/tui/buffer.ts";
 import { bridge } from "../../src/tui/bridge.ts";
 import { items, search } from "../../src/tui/palette.ts";
 import { loadModel } from "../../src/tui/model.ts";
-import { parseSopsText, readCatalog, readCommitDiff, readHistory, readSecrets } from "../../src/tui/reads.ts";
+import { parseSopsText } from "../../src/edit/index.ts";
+import { readCatalog, readCommitDiff, readHistory, readSecrets } from "../../src/tui/reads.ts";
 import { sourceDir } from "../../src/sources.ts";
 import { makeHome, repoRoot, runFleet, makeClone } from "../helpers.ts";
 

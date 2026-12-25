@@ -75,9 +75,6 @@ export const isSecretsFile = (path: string): boolean => /^secrets\/[^/]+\.enc\.y
 
 const PATCH_LINES = 2000;
 
-export { parseSopsText };
-export type { SopsFile };
-
 function compareSops(file: string, before: SopsFile, after: SopsFile): SecretsChange {
   const added = [...after.entries.keys()].filter((k) => !before.entries.has(k));
   const removed = [...before.entries.keys()].filter((k) => !after.entries.has(k));

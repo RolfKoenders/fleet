@@ -38,7 +38,7 @@ export type Checked = {
 
 const TIMEOUT_MS = 30_000;
 
-function secretRefs(configDir: string, host: string, files: Map<SecretFile, Set<string>>, names: string[]): { name: string; file: SecretFile; lastSet: string | null }[] {
+function secretRefs(configDir: string, files: Map<SecretFile, Set<string>>, names: string[]): { name: string; file: SecretFile; lastSet: string | null }[] {
   return names.map((name) => {
     const file = secretFileFor(files, name) ?? "shared";
     return { name, file, lastSet: lastSetForSecret(configDir, file, name) };
@@ -92,6 +92,6 @@ export async function checkEntry(configDir: string, host: string | null, home: s
     protocol: r.protocol,
     detail: r.detail === null ? null : clean(r.detail, [...values.values()]),
     unset: [...unset].sort(),
-    secrets: r.result === "bad-auth" ? secretRefs(configDir, host ?? "", secretFilesMap, usedSecrets) : [],
+    secrets: r.result === "bad-auth" ? secretRefs(configDir, secretFilesMap, usedSecrets) : [],
   };
 }

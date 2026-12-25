@@ -31,8 +31,7 @@ import type { Obj } from "./yamlfile.ts";
 
 export const DEFAULT_TIMEOUT_SECONDS = 30;
 
-/** A cheap local check. */
-/** `unknown` is a check this shell cannot make, which is not a problem with the host. */
+/** A cheap local check. `unknown` is one this shell cannot make, which is not a problem with the host. */
 export type Check = { name: string; result: "ok" | "problem" | "unknown"; detail: string | null };
 
 type ServerResult = ProbeResult;
@@ -150,7 +149,7 @@ export function clean(text: string, secrets: string[]): string {
 const isNpx = (target: ProbeTarget): boolean => target.kind === "stdio" && basename(target.command[0]!) === "npx";
 const NPX_HINT = "npx may still be downloading the package; retry with a higher --timeout";
 
-function secretRefs(files: Map<SecretFile, Set<string>>, configDir: string, host: string, names: string[]): SecretRef[] {
+function secretRefs(files: Map<SecretFile, Set<string>>, configDir: string, names: string[]): SecretRef[] {
   return names.map((name) => {
     const file = secretFileFor(files, name) ?? "shared";
     return { name, file, lastSet: lastSetForSecret(configDir, file, name) };
@@ -192,7 +191,7 @@ async function checkServers(config: Config, configDir: string, host: string, hom
           protocol: r.protocol,
           detail: r.result === "timeout" && isNpx(p.target) ? `${detail ?? "no answer in time"}; ${NPX_HINT}` : detail,
           fails,
-          secrets: r.result === "bad-auth" ? secretRefs(secretFilesMap, configDir, host, usedSecrets) : [],
+          secrets: r.result === "bad-auth" ? secretRefs(secretFilesMap, configDir, usedSecrets) : [],
         },
       };
     }),
