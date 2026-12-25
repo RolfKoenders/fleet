@@ -278,11 +278,12 @@ export function createApp(options: Options): App<State, Msg> {
     }
     const field = p.focus;
     if (key.name === "tab" || key.name === "backtab") return [{ ...state, push: { ...p, focus: field === "confirm" ? "message" : "confirm" } }, []];
-    const edit = (text: string, max: number): [State, Cmd<Msg>[]] => [{ ...state, push: { ...p, ...(field === "confirm" ? { typed: text.slice(0, max) } : { message: text.slice(0, max) }) } }, []];
+    const max = field === "confirm" ? 24 : MESSAGE_MAX;
+    const edit = (text: string): [State, Cmd<Msg>[]] => [{ ...state, push: { ...p, ...(field === "confirm" ? { typed: text.slice(0, max) } : { message: text.slice(0, max) }) } }, []];
     const text = field === "confirm" ? p.typed : p.message;
-    if (key.name === "backspace") return edit([...text].slice(0, -1).join(""), 24);
-    if (key.ctrl && key.text === "u") return edit("", 24);
-    if (key.name === "char" && !key.ctrl && !key.alt && key.text && !/[\u0000-\u001f\u007f]/.test(key.text)) return edit(text + key.text, field === "confirm" ? 24 : MESSAGE_MAX);
+    if (key.name === "backspace") return edit([...text].slice(0, -1).join(""));
+    if (key.ctrl && key.text === "u") return edit("");
+    if (key.name === "char" && !key.ctrl && !key.alt && key.text && !/[\u0000-\u001f\u007f]/.test(key.text)) return edit(text + key.text);
     if (key.name === "enter") {
       // Enter in the message box only moves on to the word. Whatever is typed there is a message, never the word.
       if (field === "message") return [{ ...state, push: { ...p, focus: "confirm" } }, []];

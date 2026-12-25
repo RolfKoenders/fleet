@@ -201,6 +201,18 @@ test("a typed commit message is passed to the push, trimmed, and none passes not
   assert.deepEqual(g.messages, [undefined]);
 });
 
+test("backspace takes one character off a long commit message", async () => {
+  const f = fakePusher();
+  const h = await pushBridge(f.pusher);
+  h.press("P");
+  await h.settle();
+  h.press("tab");
+  h.type("Add the triage skill to every machine we have!").press("backspace", "enter");
+  h.type("push").press("enter");
+  await tick();
+  assert.deepEqual(f.messages, ["Add the triage skill to every machine we have"]);
+});
+
 test("a message never starts a push, and the word typed into the message box is caught", async () => {
   const f = fakePusher();
   const h = await pushBridge(f.pusher);

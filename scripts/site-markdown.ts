@@ -1,5 +1,5 @@
 // The markdown the site pages are written in, rendered by hand: the docs use a known subset (headings,
-// paragraphs, lists, tables, fenced code, inline code, links and bold; a one-line HTML comment is skipped), and the site has no build step
+// paragraphs, lists, tables, fenced code, inline code, links, bold and emphasis; a one-line HTML comment is skipped), and the site has no build step
 // and no dependency. scripts/site-changelog.ts shares the inline part for the changelog's items.
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -7,17 +7,30 @@ export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 /** The anchor a heading gets: lowercase words joined by dashes, as GitHub names them. */
 export const slug = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-/** Inline markdown as HTML, escaped: `code`, [links](url) and **bold**. `link` decides where a link goes. */
+/** Applies `marks` to a line with its `code` taken out, so nothing inside code is read as markdown, and puts `code(text)` back. */
+function aroundCode(s: string, marks: (s: string) => string, code: (text: string) => string): string {
+  const spans: string[] = [];
+  const rest = s.replace(/`([^`]+)`/g, (_, text: string) => `\0${spans.push(code(text)) - 1}\0`);
+  return marks(rest).replace(/\0(\d+)\0/g, (_, i: string) => spans[Number(i)]!);
+}
+
+/** Inline markdown as HTML, escaped: `code`, [links](url), **bold** and *emphasis*. `link` decides where a link goes. */
 export function inline(s: string, link: (url: string) => string): string {
-  return esc(s)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text: string, url: string) => `<a href="${link(url)}">${text}</a>`)
-    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const marks = (x: string) =>
+    x
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text: string, url: string) => `<a href="${link(url)}">${text}</a>`)
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\*([^*\s][^*]*)\*/g, "<i>$1</i>");
+  return aroundCode(esc(s), marks, (text) => `<code>${text}</code>`);
 }
 
 /** The same line with its inline marks taken out, for the search index. */
 export const plain = (s: string) =>
-  s.replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1");
+  aroundCode(
+    s,
+    (x) => x.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*\s][^*]*)\*/g, "$1"),
+    (text) => text,
+  );
 
 export type DocSection = { heading: string; anchor: string; text: string };
 export type Doc = { title: string; html: string; sections: DocSection[] };
@@ -25,7 +38,9 @@ export type Doc = { title: string; html: string; sections: DocSection[] };
 const LIST = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
 /** A table's second line: pipes, spaces, colons and at least one dash. */
 const isTableSep = (s: string) => /^[\s|:-]+$/.test(s) && s.includes("-");
-const cells = (row: string) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+/** The cells of a table row. `\\|` is a pipe inside a cell, as on GitHub. */
+const cells = (row: string) =>
+  row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "").split(/(?<!\\)\|/).map((c) => c.trim().replaceAll("\\|", "|"));
 
 /**
  * One markdown document as the body of a docs page. The first `# ` line is the page's title and is not
