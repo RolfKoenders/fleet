@@ -99,6 +99,13 @@ test("site docs: the landing page and the changelog page link to the docs, and t
   }
 });
 
+test("site docs: a cell may hold an escaped pipe, emphasis renders, and code is shown as it is written", () => {
+  const { html, sections } = renderDoc("# T\n\n| Command | Does |\n| --- | --- |\n| `card [a\\|b]` | x |\n\n- *Desktop* uses `*_KEY`, `*SECRET*` and `![alt](a.svg)`.\n", (u) => u);
+  assert.match(html, /<tr><td><code>card \[a\|b\]<\/code><\/td><td>x<\/td><\/tr>/);
+  assert.match(html, /<li><i>Desktop<\/i> uses <code>\*_KEY<\/code>, <code>\*SECRET\*<\/code> and <code>!\[alt\]\(a\.svg\)<\/code>\./);
+  assert.equal(sections[0]!.text, "Command Does card [a|b] x Desktop uses *_KEY, *SECRET* and ![alt](a.svg).");
+});
+
 test("site docs: markdown renders headings with ids, lists, tables and code, escaped", () => {
   const md = [
     "# T",

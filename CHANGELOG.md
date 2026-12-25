@@ -4,6 +4,11 @@ What changed in fleet, newest first. Each version lists what you can do now, wha
 
 ## Unreleased
 
+### Fixed
+
+- Backspace in the commit message of the bridge's push screen takes off one character. It used to cut a longer message to 24 characters.
+- The docs pages show commands with a `|` in a table, such as `fleet card [--style machines|map]`, in one cell, and *emphasis* as emphasis.
+
 ## 2.7.1 - 2026-11-23
 
 ### Fixed
